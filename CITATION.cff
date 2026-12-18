@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software or specification, please cite it using the metadata from this file."
+title: "ib36: Reversible Base36 Compact Encoding for ORCID Identifiers"
+type: software
+version: 1.0.0
+date-released: 2026-12-18
+license: MIT
+abstract: "Independent, stateless specification and reference implementations (Python and browser JavaScript) that map 16-character ORCID identifiers to reversible 6-character Base36 codes with visual symbol equivalence and recompute the ISO/IEC 7064 MOD 11-2 check character on decode."
+authors:
+  - name: "IB36"
+keywords:
+  - "ORCID"
+  - "Base36"
+  - "ib36"
+  - "persistent identifiers"
+  - "ISO 7064"
+  - "encoding"
+  - "scholarly communication"
+repository-code: "https://github.com/ib36/ib36.github.io"
+url: "https://ib36.github.io"
