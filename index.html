@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <title>ib36 — Reversible Base36 Compact Encoding for ORCID Identifiers</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 680px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      line-height: 1.5;
+      color: #1f2328;
+    }
+    .controls {
+      display: flex;
+      gap: 0.5rem;
+      margin: 0.75rem 0 1.25rem;
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 0.55rem 0.7rem;
+      font-size: 1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      border: 1px solid #d0d7de;
+      border-radius: 6px;
+    }
+    button {
+      padding: 0.5rem 0.85rem;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border: 1px solid #d0d7de;
+      border-radius: 6px;
+      background: #f6f8fa;
+    }
+    button:hover {
+      background: #eaeef2;
+    }
+    .results {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 0.6rem;
+    }
+    .results li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.6rem 0.8rem;
+      border: 1px solid #d0d7de;
+      border-radius: 6px;
+    }
+    .result-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      min-width: 0;
+    }
+    .result-label {
+      font-size: 0.75rem;
+      color: #656d76;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .results code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.05rem;
+      font-weight: 600;
+      word-break: break-all;
+    }
+    .error {
+      color: #cf222e;
+      min-height: 1.5rem;
+      font-weight: 500;
+    }
+    .reference {
+      margin-top: 2.25rem;
+    }
+    .reference h2 {
+      font-size: 1rem;
+      margin-bottom: 0.6rem;
+      color: #1f2328;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      padding: 0.45rem 0.65rem;
+      border: 1px solid #d0d7de;
+      text-align: center;
+    }
+    th {
+      background: #f6f8fa;
+      font-weight: 600;
+    }
+    td code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    td.notes {
+      text-align: left;
+      color: #656d76;
+      font-size: 0.85rem;
+    }
+    .table-footnote {
+      margin-top: 0.5rem;
+      font-size: 0.8rem;
+      color: #656d76;
+    }
+    footer {
+      margin-top: 2.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid #d0d7de;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #656d76;
+    }
+    footer a {
+      color: #0969da;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <article>
+      <h1>ib36 <small>(Base36 Identifier)</small></h1>
+      <p>Reversible, stateless conversion between 16-character researcher identifiers (ORCID format) and 6-character Base36 codes (<code>0-9</code>, <code>a-z</code>, or visual symbols). Independent project, not affiliated with ORCID, Inc.</p>
+
+      <label for="entry">Identifier, URL, or 6-character code (digits, letters, or symbols)</label>
+      <div class="controls">
+        <input id="entry" type="text" placeholder="0000-0002-1825-0097, 042a7l, or @+=A^L" autocomplete="off" spellcheck="false">
+        <button id="convert" type="button">Convert</button>
+      </div>
+
+      <p id="status" class="error" role="alert"></p>
+
+      <ul id="results" class="results" hidden>
+        <li>
+          <div class="result-info">
+            <span class="result-label">Full URI</span>
+            <code id="opt1"></code>
+          </div>
+          <button type="button" data-copy="opt1" aria-label="Copy full URI">Copy</button>
+        </li>
+        <li>
+          <div class="result-info">
+            <span class="result-label">16-Character Identifier</span>
+            <code id="opt2"></code>
+          </div>
+          <button type="button" data-copy="opt2" aria-label="Copy 16-character identifier">Copy</button>
+        </li>
+        <li>
+          <div class="result-info">
+            <span class="result-label">Base36 (lowercase)</span>
+            <code id="opt3"></code>
+          </div>
+          <button type="button" data-copy="opt3" aria-label="Copy lowercase Base36 code">Copy</button>
+        </li>
+        <li>
+          <div class="result-info">
+            <span class="result-label">Base36 (UPPERCASE)</span>
+            <code id="opt4"></code>
+          </div>
+          <button type="button" data-copy="opt4" aria-label="Copy uppercase Base36 code">Copy</button>
+        </li>
+        <li>
+          <div class="result-info">
+            <span class="result-label">URL-safe symbols (lowercase)</span>
+            <code id="opt5"></code>
+          </div>
+          <button type="button" data-copy="opt5" aria-label="Copy URL-safe lowercase code">Copy</button>
+        </li>
+        <li>
+          <div class="result-info">
+            <span class="result-label">URL-safe symbols (UPPERCASE)</span>
+            <code id="opt6"></code>
+          </div>
+          <button type="button" data-copy="opt6" aria-label="Copy URL-safe uppercase code">Copy</button>
+        </li>
+        <li>
+          <div class="result-info">
+            <span class="result-label">Handwriting / Visual symbols</span>
+            <code id="opt7"></code>
+          </div>
+          <button type="button" data-copy="opt7" aria-label="Copy handwriting visual code">Copy</button>
+        </li>
+      </ul>
+      <section class="reference" aria-labelledby="ref-title">
+        <h2 id="ref-title">Visual Symbol Equivalence (0–9)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Digit</th>
+              <th>URL-safe</th>
+              <th>Handwriting</th>
+              <th>Avoids confusion with</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>0</code></td>
+              <td><code>@</code></td>
+              <td><code>@</code></td>
+              <td class="notes">Letter <code>O</code> / <code>o</code></td>
+            </tr>
+            <tr>
+              <td><code>1</code></td>
+              <td><code>-</code></td>
+              <td><code>-</code></td>
+              <td class="notes">Letters <code>I</code>, <code>l</code></td>
+            </tr>
+            <tr>
+              <td><code>2</code></td>
+              <td><code>=</code></td>
+              <td><code>=</code></td>
+              <td class="notes">Letter <code>Z</code> / <code>z</code></td>
+            </tr>
+            <tr>
+              <td><code>3</code></td>
+              <td><code>*</code></td>
+              <td><code>#</code></td>
+              <td class="notes">Ambiguous curves</td>
+            </tr>
+            <tr>
+              <td><code>4</code></td>
+              <td><code>+</code></td>
+              <td><code>+</code></td>
+              <td class="notes">Letter <code>A</code> / digit <code>9</code></td>
+            </tr>
+            <tr>
+              <td><code>5</code></td>
+              <td><code>$</code></td>
+              <td><code>$</code></td>
+              <td class="notes">Letter <code>S</code> / <code>s</code></td>
+            </tr>
+            <tr>
+              <td><code>6</code></td>
+              <td><code>(</code></td>
+              <td><code>%</code></td>
+              <td class="notes">Letters <code>G</code>, <code>b</code></td>
+            </tr>
+            <tr>
+              <td><code>7</code></td>
+              <td><code>_</code></td>
+              <td><code>^</code></td>
+              <td class="notes">Digit <code>1</code> / letter <code>T</code></td>
+            </tr>
+            <tr>
+              <td><code>8</code></td>
+              <td><code>&amp;</code></td>
+              <td><code>&amp;</code></td>
+              <td class="notes">Letter <code>B</code></td>
+            </tr>
+            <tr>
+              <td><code>9</code></td>
+              <td><code>)</code></td>
+              <td><code>?</code></td>
+              <td class="notes">Letters <code>g</code>, <code>q</code></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="table-footnote">Silent aliases also accepted on input: <code>~</code> for <code>1</code>, and <code>÷</code> for <code>6</code>.</p>
+      </section>
+    </article>
+  </main>
+
+  <footer>
+    <p><a id="repo-link" href="https://github.com">github.com</a></p>
+    <p>ORCID is a registered trademark of ORCID, Inc. Independent open-source tool.</p>
+  </footer>
+
+  <script>
+    const SLASH = String.fromCharCode(47);
+    const ORCID_PREFIX = "https:" + SLASH + SLASH + "orcid.org" + SLASH;
+    const REPO_URL = "https:" + SLASH + SLASH + "github.com" + SLASH + "ib36" + SLASH + "ib36.github.io";
+    document.getElementById("repo-link").href = REPO_URL;
+
+    const ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyz";
+    const BASE = 36n;
+    const MIN_CAP = BASE ** 6n;
+    const BLOCKS = [
+      [15_000_000n, 35_000_000n],
+      [900_000_000_000n, 901_000_000_000n],
+    ];
+
+    // Map any visual/URL symbol (including silent aliases ~ and ÷) to canonical digits 0-9
+    const SYMBOL_TO_DIGIT = {
+      "@": "0",
+      "-": "1", "~": "1",
+      "=": "2",
+      "*": "3", "#": "3",
+      "+": "4",
+      "$": "5",
+      "(": "6", "%": "6", "÷": "6",
+      "_": "7", "^": "7",
+      "&": "8",
+      ")": "9", "?": "9"
+    };
+
+    const DIGIT_TO_URL_SYMBOL = ["@", "-", "=", "*", "+", "$", "(", "_", "&", ")"];
+    const DIGIT_TO_PAPER_SYMBOL = ["@", "-", "=", "#", "+", "$", "%", "^", "&", "?"];
+
+    function normalizeCode(input) {
+      return input
+        .trim()
+        .toLowerCase()
+        .replace(/[@\-~=*+#$(%÷_^&)?]/g, (ch) => SYMBOL_TO_DIGIT[ch]);
+    }
+
+    function toUrlSymbols(canonicalCode, uppercase = false) {
+      const converted = [...canonicalCode]
+        .map((ch) => (ch >= "0" && ch <= "9" ? DIGIT_TO_URL_SYMBOL[Number(ch)] : ch))
+        .join("");
+      return uppercase ? converted.toUpperCase() : converted;
+    }
+
+    function toPaperSymbols(canonicalCode) {
+      return [...canonicalCode]
+        .map((ch) => (ch >= "0" && ch <= "9" ? DIGIT_TO_PAPER_SYMBOL[Number(ch)] : ch.toUpperCase()))
+        .join("");
+    }
+
+    function iso7064Mod11_2(digits15) {
+      let total = 0;
+      for (const ch of digits15) {
+        total = (total + Number(ch)) * 2;
+      }
+      const result = (12 - (total % 11)) % 11;
+      return result === 10 ? "X" : String(result);
+    }
+
+    function encodeId(input) {
+      const raw = input
+        .replace(/^https?:\/\/orcid\.org\//i, "")
+        .replace(/-/g, "")
+        .trim()
+        .toUpperCase();
+      if (!/^\d{15}[\dX]?$/.test(raw)) {
+        throw new Error("Invalid identifier format.");
+      }
+      const digits15 = raw.slice(0, 15);
+      if (raw.length === 16) {
+        const expected = iso7064Mod11_2(digits15);
+        if (raw[15] !== expected) {
+          throw new Error("Invalid check character (expected " + expected + ").");
+        }
+      }
+      const n = BigInt(digits15);
+      let offset = 0n;
+      let idx = null;
+      for (const [start, end] of BLOCKS) {
+        if (n >= start && n <= end) {
+          idx = offset + (n - start);
+          break;
+        }
+        offset += end - start + 1n;
+      }
+      if (idx === null) {
+        throw new Error("Identifier is outside the registered blocks.");
+      }
+      let val = idx;
+      let code = "";
+      while (val > 0n) {
+        code = ALPHABET[Number(val % BASE)] + code;
+        val /= BASE;
+      }
+      code = code || "0";
+      return idx < MIN_CAP ? code.padStart(6, "0") : code;
+    }
+
+    function decodeId(input) {
+      const clean = normalizeCode(input);
+      if (clean.length < 6 || [...clean].some((ch) => !ALPHABET.includes(ch))) {
+        throw new Error("Invalid short code.");
+      }
+      let idx = 0n;
+      for (const ch of clean) {
+        idx = idx * BASE + BigInt(ALPHABET.indexOf(ch));
+      }
+      let offset = 0n;
+      let n = null;
+      for (const [start, end] of BLOCKS) {
+        const size = end - start + 1n;
+        if (idx < offset + size) {
+          n = start + (idx - offset);
+          break;
+        }
+        offset += size;
+      }
+      if (n === null) {
+        throw new Error("Index is outside the registered blocks.");
+      }
+      const digits15 = n.toString().padStart(15, "0");
+      const full = digits15 + iso7064Mod11_2(digits15);
+      return [
+        full.slice(0, 4),
+        full.slice(4, 8),
+        full.slice(8, 12),
+        full.slice(12, 16),
+      ].join("-");
+    }
+
+    const inputEl = document.getElementById("entry");
+    const statusEl = document.getElementById("status");
+    const resultsEl = document.getElementById("results");
+    const opt1El = document.getElementById("opt1");
+    const opt2El = document.getElementById("opt2");
+    const opt3El = document.getElementById("opt3");
+    const opt4El = document.getElementById("opt4");
+    const opt5El = document.getElementById("opt5");
+    const opt6El = document.getElementById("opt6");
+    const opt7El = document.getElementById("opt7");
+
+    function runConversion() {
+      const value = inputEl.value.trim();
+      if (!value) {
+        statusEl.textContent = "";
+        resultsEl.hidden = true;
+        return;
+      }
+      try {
+        // Distinguish full 16-digit ORCID (with dashes, URL, or 15-16 digits) from 6-char codes
+        const isOrcidInput =
+          /orcid\.org/i.test(value) ||
+          /^\d{4}-\d{4}-\d{4}-\d{3}[\dXx]$/.test(value) ||
+          /^\d{15}[\dXx]?$/.test(value);
+
+        const shortCode = isOrcidInput ? encodeId(value) : normalizeCode(value);
+        const orcid = decodeId(shortCode);
+
+        opt1El.textContent = ORCID_PREFIX + orcid;
+        opt2El.textContent = orcid;
+        opt3El.textContent = shortCode;
+        opt4El.textContent = shortCode.toUpperCase();
+        opt5El.textContent = toUrlSymbols(shortCode, false);
+        opt6El.textContent = toUrlSymbols(shortCode, true);
+        opt7El.textContent = toPaperSymbols(shortCode);
+
+        statusEl.textContent = "";
+        resultsEl.hidden = false;
+      } catch (err) {
+        resultsEl.hidden = true;
+        statusEl.textContent = err.message;
+      }
+    }
+
+    document.getElementById("convert").addEventListener("click", runConversion);
+    inputEl.addEventListener("input", runConversion);
+
+    resultsEl.addEventListener("click", async (event) => {
+      const btn = event.target.closest("button[data-copy]");
+      if (!btn) return;
+      const target = document.getElementById(btn.dataset.copy);
+      if (!target || !target.textContent) return;
+      await navigator.clipboard.writeText(target.textContent);
+      const prev = btn.textContent;
+      btn.textContent = "Copied";
+      setTimeout(() => {
+        btn.textContent = prev;
+      }, 1200);
+    });
+  </script>
+</body>
+</html>
