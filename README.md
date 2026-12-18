@@ -80,7 +80,12 @@ identifier = decode_id(code)
 
 ## Citation
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25397625.svg)](https://doi.org/10.5281/zenodo.25397625)
+
 See `CITATION.cff` and `.zenodo.json` for machine-readable citation metadata.
+
+- All versions (Concept DOI): `10.5281/zenodo.25397624` (`10/r6b2`)
+- Version `v1.0.0`: `10.5281/zenodo.25397625` (`10/r6b4`)
 
 ## License
 
