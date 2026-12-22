@@ -6,7 +6,7 @@ BASE = 36
 MIN_CAP = BASE**6
 BLOCKS = [
     (15_000_000, 35_000_000),
-    (900_000_000_000, 901_000_000_000),
+    (900_000_000_000, 900_100_000_000),
 ]
 
 SYMBOL_TO_DIGIT = str.maketrans(
@@ -30,24 +30,28 @@ SYMBOL_TO_DIGIT = str.maketrans(
     }
 )
 
-DIGIT_TO_URL_SYMBOL = str.maketrans("0123456789", "@-=*+$(_&)")
-DIGIT_TO_PAPER_SYMBOL = str.maketrans("0123456789", "@-=#+$%^?&")
+DIGIT_TO_ALT_SYMBOL = str.maketrans("0123456789", "@-=*+$(_&)")
+DIGIT_TO_URL_SYMBOL = DIGIT_TO_ALT_SYMBOL  # backward-compatible name (v1.0.0)
+DIGIT_TO_PAPER_SYMBOL = str.maketrans("0123456789", "@-=#+$%^&?")
 
 
 def normalize_code(code: str) -> str:
-    """Normalize visual/URL symbols and case into canonical lowercase Base36."""
+    """Normalize alternative symbols and case into canonical lowercase Base36."""
     return code.strip().lower().translate(SYMBOL_TO_DIGIT)
 
 
-def to_url_symbols(code: str, uppercase: bool = False) -> str:
-    """Convert digits 0-9 in a Base36 code into URL-safe visual symbols."""
+def to_alt_symbols(code: str, uppercase: bool = False) -> str:
+    """Convert digits 0-9 in a Base36 code into the alternative typed symbols."""
     canonical = normalize_code(code)
-    result = canonical.translate(DIGIT_TO_URL_SYMBOL)
+    result = canonical.translate(DIGIT_TO_ALT_SYMBOL)
     return result.upper() if uppercase else result
 
 
+to_url_symbols = to_alt_symbols  # backward-compatible name (v1.0.0)
+
+
 def to_paper_symbols(code: str) -> str:
-    """Convert digits 0-9 into handwriting-safe symbols and uppercase letters."""
+    """Convert digits 0-9 into handwriting symbols and uppercase letters."""
     canonical = normalize_code(code)
     return canonical.translate(DIGIT_TO_PAPER_SYMBOL).upper()
 
@@ -101,7 +105,7 @@ def encode_id(value: str) -> str:
 
 
 def decode_id(code: str, as_url: bool = False) -> str:
-    """Decode a Base36 or visual-symbol short code back to a 16-char identifier."""
+    """Decode a Base36 or alternative-symbol short code back to a 16-char identifier."""
     clean = normalize_code(code)
     if len(clean) < 6 or any(ch not in ALPHABET for ch in clean):
         raise ValueError("Invalid short code.")
@@ -134,9 +138,9 @@ decode_orcid = decode_id
 if __name__ == "__main__":
     sample = "0000-0002-1825-0097"  # Josiah Carberry
     short = encode_id(sample)
-    url_sym = to_url_symbols(short)
+    alt_sym = to_alt_symbols(short)
     paper_sym = to_paper_symbols(short)
     assert decode_id(short) == sample
-    assert decode_id(url_sym) == sample
+    assert decode_id(alt_sym) == sample
     assert decode_id(paper_sym) == sample
-    print(f"{sample} -> {short} | URL: {url_sym} | Paper: {paper_sym}")
+    print(f"{sample} -> {short} | Alt: {alt_sym} | Paper: {paper_sym}")
