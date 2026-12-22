@@ -173,17 +173,17 @@
         </li>
         <li>
           <div class="result-info">
-            <span class="result-label">URL-safe symbols (lowercase)</span>
+            <span class="result-label">Alternative symbols (lowercase)</span>
             <code id="opt5"></code>
           </div>
-          <button type="button" data-copy="opt5" aria-label="Copy URL-safe lowercase code">Copy</button>
+          <button type="button" data-copy="opt5" aria-label="Copy alternative lowercase code">Copy</button>
         </li>
         <li>
           <div class="result-info">
-            <span class="result-label">URL-safe symbols (UPPERCASE)</span>
+            <span class="result-label">Alternative symbols (UPPERCASE)</span>
             <code id="opt6"></code>
           </div>
-          <button type="button" data-copy="opt6" aria-label="Copy URL-safe uppercase code">Copy</button>
+          <button type="button" data-copy="opt6" aria-label="Copy alternative uppercase code">Copy</button>
         </li>
         <li>
           <div class="result-info">
@@ -199,7 +199,7 @@
           <thead>
             <tr>
               <th>Digit</th>
-              <th>URL-safe</th>
+              <th>Alternative</th>
               <th>Handwriting</th>
               <th>Avoids confusion with</th>
             </tr>
@@ -288,7 +288,7 @@
     const MIN_CAP = BASE ** 6n;
     const BLOCKS = [
       [15_000_000n, 35_000_000n],
-      [900_000_000_000n, 901_000_000_000n],
+      [900_000_000_000n, 900_100_000_000n],
     ];
 
     // Map any visual/URL symbol (including silent aliases ~ and ÷) to canonical digits 0-9
@@ -305,7 +305,7 @@
       ")": "9", "?": "9"
     };
 
-    const DIGIT_TO_URL_SYMBOL = ["@", "-", "=", "*", "+", "$", "(", "_", "&", ")"];
+    const DIGIT_TO_ALT_SYMBOL = ["@", "-", "=", "*", "+", "$", "(", "_", "&", ")"];
     const DIGIT_TO_PAPER_SYMBOL = ["@", "-", "=", "#", "+", "$", "%", "^", "&", "?"];
 
     function normalizeCode(input) {
@@ -315,9 +315,9 @@
         .replace(/[@\-~=*+#$(%÷_^&)?]/g, (ch) => SYMBOL_TO_DIGIT[ch]);
     }
 
-    function toUrlSymbols(canonicalCode, uppercase = false) {
+    function toAltSymbols(canonicalCode, uppercase = false) {
       const converted = [...canonicalCode]
-        .map((ch) => (ch >= "0" && ch <= "9" ? DIGIT_TO_URL_SYMBOL[Number(ch)] : ch))
+        .map((ch) => (ch >= "0" && ch <= "9" ? DIGIT_TO_ALT_SYMBOL[Number(ch)] : ch))
         .join("");
       return uppercase ? converted.toUpperCase() : converted;
     }
@@ -440,8 +440,8 @@
         opt2El.textContent = orcid;
         opt3El.textContent = shortCode;
         opt4El.textContent = shortCode.toUpperCase();
-        opt5El.textContent = toUrlSymbols(shortCode, false);
-        opt6El.textContent = toUrlSymbols(shortCode, true);
+        opt5El.textContent = toAltSymbols(shortCode, false);
+        opt6El.textContent = toAltSymbols(shortCode, true);
         opt7El.textContent = toPaperSymbols(shortCode);
 
         statusEl.textContent = "";
